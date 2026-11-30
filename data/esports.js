@@ -59,35 +59,37 @@ const games=[
  // 11.13 결과와 조 순위(A조 Falcons·T1·The Gatos Guapos, B조 ZETA·CR·VARREL 진출, MURASH·ENTER FORCE.36 탈락)는 owtics.gg (2026.11.17 확인). 진출 6팀은 owcsasia.com과 일치
  ['2026-11-13','17:00','MURASH','The Gatos Guapos',ONLINE,GF+' · A조 · The Gatos Guapos 3-0 승'],['2026-11-13','18:45','VARREL','ENTER FORCE.36',ONLINE,GF+' · B조 · VARREL 3-1 승'],['2026-11-13','20:30','T1','Falcons',ONLINE,GF+' · A조 · Falcons 3-2 승, A조 1위 (T1 2위)'],['2026-11-13','22:15','ZETA','CR',ONLINE,GF+' · B조 · ZETA 3-0 승, B조 1위 (CR 2위)'],
  // 메인 스테이지 11.20 대진은 owtics.gg (2026.11.17 확인). 시각은 owtics.gg 표기(7·9·11시)를 UTC+9로 바꿈. 첫 경기 16:00은 owcsasia.com과 일치. 11.21·22는 대진이 정해지지 않아 안 넣음
- ['2026-11-20','16:00','The Gatos Guapos','CR',BEXCO,MS+' 1라운드'],['2026-11-20','18:00','T1','VARREL',BEXCO,MS+' 1라운드'],['2026-11-20','20:00','Falcons','ZETA',BEXCO,MS+' 시드 결정전 (이기면 1번 시드)']
+ // 11.20~22 결과는 디지털데일리·보드나라·위키트리·인벤·ZDNet 보도 (2026.11.24 확인). 11.21·22 경기 시각은 기사에서 못 찾아 null. 11.21 5·6위전(VARREL vs The Gatos Guapos)은 점수를 못 찾아 안 넣음
+ ['2026-11-20','16:00','The Gatos Guapos','CR',BEXCO,MS+' 1라운드 · CR 3-0 승'],['2026-11-20','18:00','T1','VARREL',BEXCO,MS+' 1라운드 · T1 3-0 승'],['2026-11-20','20:00','Falcons','ZETA',BEXCO,MS+' 시드 결정전 · ZETA 3-1 승'],
+ ['2026-11-21',null,'ZETA','T1',BEXCO,MS+' 준결승 · T1 3-1 승'],['2026-11-21',null,'Falcons','CR',BEXCO,MS+' 준결승 · CR 3-0 승'],
+ ['2026-11-22',null,'ZETA','Falcons',BEXCO,MS+' 3·4위전 · ZETA 4-2 승'],['2026-11-22',null,'T1','CR',BEXCO,MS+' 결승 · T1 4-1 승, 우승']
 ];
 const md=iso=>iso.slice(5).replace('-','.');
 
-// 홈 티켓: 오늘 이후 내 팀의 첫 경기. 남은 경기가 없으면 메인 스테이지 대진 발표 전, 탈락한 팀은 시즌 종료
-const out={'Poker Face':'정규 리그 9위 (탈락)','O2 Blast':'최종 진출전 패자조 준결승 패배 (탈락)','SEIJI':'최종 진출전 패자조 결승 패배 (탈락)','ZANSIDE':'지역 플레이오프 1라운드 패배 (탈락)','Cheeseburger':'지역 플레이오프 1라운드 패배 (탈락)'};
+// 홈 티켓: 오늘 이후 내 팀의 첫 경기. 남은 경기가 없으면 월드 파이널 대진 발표 전, 탈락한 팀은 시즌 종료
+// 월드 파이널 시드(T1 1번, CR 2번, ZETA 3번)와 12.02~06 광저우 개최는 경향게임스·ZDNet·인벤 보도 (2026.11.24 확인)
+const out={'Poker Face':'정규 리그 9위 (탈락)','O2 Blast':'최종 진출전 패자조 준결승 패배 (탈락)','SEIJI':'최종 진출전 패자조 결승 패배 (탈락)','ZANSIDE':'지역 플레이오프 1라운드 패배 (탈락)','Cheeseburger':'지역 플레이오프 1라운드 패배 (탈락)','Falcons':'아시아 그랜드 파이널 4위 (월드 파이널 진출 못 함)'};
+const seed={'T1':'아시아 우승 · 월드 파이널 1번 시드','CR':'아시아 준우승 · 월드 파이널 2번 시드','ZETA':'아시아 3위 · 월드 파이널 3번 시드'};
 function nextGame(t){
   const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const mine=games.filter(x=>x[2]===t[1]||x[3]===t[1]),left=mine.filter(x=>x[0]>=today),g=left[0];
   if(!g&&out[t[1]])return {round:'OWCS Korea 스테이지 3',home:t[0],away:'시즌 종료',date:null,time:null,park:WDG,
     rows:[['순위',out[t[1]]],['참고','다음 스테이지 일정 발표 전']]};
-  if(!g)return {round:'OWCS 아시아 그랜드 파이널',home:t[0],away:'대진 발표 전',date:null,time:null,park:BEXCO,
-    rows:[['일정','메인 스테이지 11.20~22 부산 벡스코 오디토리움'],['예매','티켓링크'],['참고','온라인 스테이지 결과로 대진이 정해져요']]};
+  if(!g)return {round:'OWCS 월드 파이널',home:t[0],away:'대진 발표 전',date:null,time:null,park:null,
+    rows:[['순위',seed[t[1]]||'아시아 그랜드 파이널 진출'],['일정','12.02 ~ 06 중국 광저우'],['참고','경기 순서는 공식 발표를 확인하세요']]};
   const name=k=>(teams.find(x=>x[1]===k)||[k])[0];
   return {round:g[5].split(' · ')[0],home:name(g[2]),away:name(g[3]),date:g[0],time:g[1],park:g[4],
     rows:g[4]===BEXCO?[['장소',g[4]],['예매','티켓링크'],['참고','11.21·22 대진은 이 경기 결과에 따라 정해져요']]
       :[['장소',g[4]],['예매','온라인 경기라 표가 없어요. SOOP owesports 채널 중계'],['참고','메인 스테이지 11.20~22 부산 벡스코 오디토리움']]};
 }
-const nextNote='11.19 기준 OWCS 공식 일정';
+const nextNote='11.24 기준 OWCS 일정';
 
-// 온라인 스테이지 최종 순위와 11.20 대진은 owtics.gg, 진출 6팀은 owcsasia.com (2026.11.17 확인). 경기 시각 16·18·20시는 OWCS 아시아 공식 X 예매 안내·인벤 글로벌 (2026.11.19 확인), 토·일 경기 순서는 owcsasia.com에 확정 후 공개라고 나옴
-const bookNow={note:'11.19 기준',date:'2026-11-20',title:'OWCS 아시아 그랜드 파이널 · 부산',
-  rows:[['일정','메인 스테이지 11.20(금)~22(일). 20일 1라운드·시드 결정전, 21일 5·6위전·준결승, 22일 3·4위전·결승'],
-    ['장소','부산 벡스코 오디토리움. 부산 2호선 센텀시티역·벡스코역'],
-    ['11.20(금)','16:00 The Gatos Guapos vs CR · 18:00 T1 vs VARREL · 20:00 Falcons vs ZETA (시드 결정전). 공식 예매 안내의 경기 시각은 16:00·18:00·20:00이고, 토·일 경기 순서는 확정되면 공개돼요'],
-    ['한국 지역','T1(우승), ZETA, CR, Falcons 모두 메인 스테이지 진출. 조 1위는 Falcons(A조)·ZETA(B조)'],
-    ['예매처','<a href="https://www.ticketlink.co.kr/sports/1262/686" target="_blank" rel="noopener">티켓링크</a> (3일 모두 예매 중)'],
-    ['중계','<a href="https://www.sooplive.com/station/owesports" target="_blank" rel="noopener">SOOP owesports</a> 채널']],
-  fine:'지스타와 함께 열려요. 경기 순서와 입장 방법은 확정되면 공지돼요. 좌석·가격·환불 규정은 티켓링크에서 확인하세요.'};
+// 그랜드 파이널 결과와 월드 파이널 시드·일정은 경향게임스·ZDNet·인벤·보드나라 보도 (2026.11.24 확인). 월드 파이널 경기 순서와 시각은 기사에서 못 찾음
+const bookNow={note:'11.24 기준',date:'2026-12-02',title:'OWCS 월드 파이널 · 중국 광저우',
+  rows:[['일정','12.02(수) ~ 06(일), 중국 광저우. 경기 순서와 시각은 발표 전이에요'],
+    ['아시아 대표','T1(1번 시드), CR(2번 시드), ZETA(3번 시드), VARREL(4번 시드)'],
+    ['아시아 결승','11.22 부산 벡스코 · T1 4-1 CR, T1 우승. 3·4위전은 ZETA 4-2 Falcons']],
+  fine:'월드 파이널은 중국에서 열려요. 표와 중계는 OWCS 공식 발표를 확인하세요.'};
 
 // 룰 카드. book: [조항, 무엇에 관한 조항]. 조항 번호는 OWCS 아시아 2026 스테이지 3 공식 규정(WDG, 2026.9.4 개정, 영문)과 대조한 것만
 const ruleCats=['기본','경기 진행','맵','영웅','경기장에서'];
