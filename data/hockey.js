@@ -46,9 +46,10 @@ function nextGame(t){
     :'HL 안양과의 경기만 넣었어요']);
   return {round:'아시아리그 정규리그',home:nameOf(g[2]),away:nameOf(g[3]),date:g[0],time:g[1],park:g[4],rows};
 }
-const nextNote='11.17 기준 HL 안양 일정';
+// 12.05·06 도마코마이 원정 날짜·시각은 HL 안양 일정표와 다시 일치 (2026.12.06 확인). 12.05 결과는 못 찾음
+const nextNote='12.06 기준 HL 안양 일정';
 
-const bookNow={note:'11.17 기준',date:'2026-12-10',title:'HL 안양 홈 3연전 · vs 스타즈 고베',
+const bookNow={note:'12.06 기준',date:'2026-12-10',title:'HL 안양 홈 3연전 · vs 스타즈 고베',
   rows:[['경기','12.10(목) 19:00 · 12.12(토) 16:00 · 12.13(일) 14:00, 안양빙상장'],
     ['예매처',`<a href="${TL}" target="_blank" rel="noopener">티켓링크 HL 안양</a>`],
     ['오픈','일반석은 경기 7일 전 오후 2시'],
