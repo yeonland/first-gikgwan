@@ -69,29 +69,30 @@ const md=iso=>iso.slice(5).replace('-','.');
 // 홈 티켓: 오늘 이후 내 팀의 첫 경기. 남은 경기가 없으면 월드 파이널 대진 발표 전, 탈락한 팀은 시즌 종료
 // 월드 파이널 시드(T1 1번, CR 2번, ZETA 3번)와 12.02~06 광저우 개최는 경향게임스·ZDNet·인벤 보도 (2026.11.24 확인)
 const out={'Poker Face':'정규 리그 9위 (탈락)','O2 Blast':'최종 진출전 패자조 준결승 패배 (탈락)','SEIJI':'최종 진출전 패자조 결승 패배 (탈락)','ZANSIDE':'지역 플레이오프 1라운드 패배 (탈락)','Cheeseburger':'지역 플레이오프 1라운드 패배 (탈락)','Falcons':'아시아 그랜드 파이널 4위 (월드 파이널 진출 못 함)'};
-const seed={'T1':'아시아 우승 · 월드 파이널 1번 시드','CR':'아시아 준우승 · 월드 파이널 2번 시드','ZETA':'아시아 3위 · 월드 파이널 3번 시드'};
+// 월드 파이널 결과(T1 4-3 ZETA 우승)는 esports.gg·Strafe·Liquipedia (2026.12.07 확인). 12.05 뒤 3팀이 남았고 결승이 T1 vs ZETA라 CR은 3위
+const seed={'T1':'월드 파이널 우승 (결승 4-3 ZETA)','CR':'월드 파이널 3위','ZETA':'월드 파이널 준우승 (결승 3-4 T1)'};
 function nextGame(t){
   const d=new Date(),today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const mine=games.filter(x=>x[2]===t[1]||x[3]===t[1]),left=mine.filter(x=>x[0]>=today),g=left[0];
   if(!g&&out[t[1]])return {round:'OWCS Korea 스테이지 3',home:t[0],away:'시즌 종료',date:null,time:null,park:WDG,
     rows:[['순위',out[t[1]]],['참고','다음 스테이지 일정 발표 전']]};
-  if(!g)return {round:'OWCS 월드 파이널',home:t[0],away:'대진 발표 전',date:null,time:null,park:null,
-    rows:[['순위',seed[t[1]]||'아시아 그랜드 파이널 진출'],['일정','12.02 ~ 06 중국 광저우'],['참고','경기 순서는 공식 발표를 확인하세요']]};
+  if(!g)return {round:'OWCS 월드 파이널',home:t[0],away:'시즌 종료',date:null,time:null,park:null,
+    rows:[['순위',seed[t[1]]||'아시아 그랜드 파이널 진출'],['일정','12.02 ~ 06 중국 광저우, 끝남'],['참고','다음 시즌 일정 발표 전']]};
   const name=k=>(teams.find(x=>x[1]===k)||[k])[0];
   return {round:g[5].split(' · ')[0],home:name(g[2]),away:name(g[3]),date:g[0],time:g[1],park:g[4],
     rows:g[4]===BEXCO?[['장소',g[4]],['예매','티켓링크'],['참고','11.21·22 대진은 이 경기 결과에 따라 정해져요']]
       :[['장소',g[4]],['예매','온라인 경기라 표가 없어요. SOOP owesports 채널 중계'],['참고','메인 스테이지 11.20~22 부산 벡스코 오디토리움']]};
 }
-const nextNote='12.06 기준 OWCS 일정';
+const nextNote='12.07 기준 · 2026 OWCS 끝남';
 
 // 그랜드 파이널 결과와 월드 파이널 시드·일정은 경향게임스·ZDNet·인벤·보드나라 보도 (2026.11.24 확인). 월드 파이널 경기 순서와 시각은 기사에서 못 찾음
-// 12.05(토)까지 T1·CR·ZETA 3팀이 남은 건 Field Level Media 보도 (2026.12.06 확인). 마지막 날 결과는 아직 못 찾음
-const bookNow={note:'12.06 기준',date:'2026-12-06',title:'OWCS 월드 파이널 · 중국 광저우',
-  rows:[['일정','12.02(수) ~ 06(일), 중국 광저우. 12.06(일)이 마지막 날이에요'],
-    ['남은 팀','12.05(토) 경기 뒤 T1, CR, ZETA 세 팀만 남았어요. 모두 아시아 대표예요'],
+// 결승 결과는 esports.gg·Strafe·Liquipedia·players.com.ua 보도 (2026.12.07 확인). 결승 시각은 못 찾음
+const bookNow={note:'12.07 기준',date:'2026-12-06',title:'OWCS 월드 파이널 · T1 우승',
+  rows:[['결승','12.06(일) 중국 광저우 · T1 4-3 ZETA. T1의 첫 세계 대회 우승이에요'],
+    ['순위','1위 T1, 2위 ZETA, 3위 CR. 마지막 3팀이 모두 아시아 대표였어요'],
     ['아시아 대표','T1(1번 시드), CR(2번 시드), ZETA(3번 시드), VARREL(4번 시드)'],
     ['아시아 결승','11.22 부산 벡스코 · T1 4-1 CR, T1 우승. 3·4위전은 ZETA 4-2 Falcons']],
-  fine:'월드 파이널은 중국에서 열려요. 표와 중계는 OWCS 공식 발표를 확인하세요.'};
+  fine:'2026 OWCS 시즌은 끝났어요. 다음 시즌 일정은 OWCS 공식 발표를 확인하세요.'};
 
 // 룰 카드. book: [조항, 무엇에 관한 조항]. 조항 번호는 OWCS 아시아 2026 스테이지 3 공식 규정(WDG, 2026.9.4 개정, 영문)과 대조한 것만
 const ruleCats=['기본','경기 진행','맵','영웅','경기장에서'];
