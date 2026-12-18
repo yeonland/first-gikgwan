@@ -821,12 +821,16 @@ function seasonOf(id){
   return {on:parts.some(p=>p.on),text:parts.map(p=>p.text).join(' · '),soon:soon.length?Math.min(...soon):null};
 }
 const READY=SPORTS.filter(s=>s.ready).map(s=>s.id);
-// 처음 보여 줄 종목: 고른 종목 중 지금 시즌인 것 (마지막에 본 종목이 시즌이면 그대로). 시즌인 게 없으면 마지막에 본 종목, 그것도 없으면 첫 종목
-// 야구처럼 시즌이 끝난 종목이 목록 맨 앞이라는 이유로 먼저 뜨지 않게
-function openSport(ids,last){
+// 처음 보여 줄 종목 (먼저 맞는 것부터)
+// 1. 오늘 내 팀 경기가 있는 종목  2. 오늘 리그 경기가 있는 종목  3. 마지막에 본 종목이 시즌이면 그대로  4. 지금 시즌인 종목
+// 5. 다 쉬는 중이면 마지막에 본 종목, 그것도 없으면 첫 종목. 같은 단계면 마지막에 본 종목, 그다음 메뉴 순서
+// 야구처럼 시즌이 끝난 종목이 메뉴 맨 앞이라는 이유로 먼저 뜨지 않게
+function openSport(ids,last,my=MY||{}){
+  const list=ids.includes(last)?[last,...ids.filter(x=>x!==last)]:ids;
+  const todays=id=>(SPORT_DATA[id]&&SPORT_DATA[id].games||[]).filter(g=>g[0]===todayISO);
+  const mine=id=>{const d=SPORT_DATA[id],t=d&&my[id]!=null&&my[id]!==NO_TEAM&&d.teams[my[id]];return !!t&&todays(id).some(g=>g[2]===t[1]||g[3]===t[1])};
   const on=id=>seasonOf(id).on;
-  if(ids.includes(last)&&on(last))return last;
-  return ids.find(on)||(ids.includes(last)?last:ids[0]);
+  return list.find(mine)||list.find(id=>todays(id).length)||list.find(on)||list[0];
 }
 window.SPORT_DATA=window.SPORT_DATA||{};
 const loadSport=id=>SPORT_DATA[id]?Promise.resolve():new Promise((ok,no)=>{
@@ -1452,7 +1456,7 @@ $('skip').addEventListener('click',e=>{e.preventDefault();(document.querySelecto
 // 시작: 고른 종목과 기록에 있는 종목 데이터만 불러온 뒤 그림
 (async()=>{
   const link=RULE_LINK.exec(location.hash);
-  const want=new Set([...(link?[link[1]]:[]),...(MY?Object.keys(MY):[openSport(READY)]),...(Array.isArray(RAW_DIARY)?RAW_DIARY:[]).map(e=>e&&e.sport||'baseball')].filter(id=>READY.includes(id)));
+  const want=new Set([...(link?[link[1]]:[]),...(MY?Object.keys(MY):READY),...(Array.isArray(RAW_DIARY)?RAW_DIARY:[]).map(e=>e&&e.sport||'baseball')].filter(id=>READY.includes(id)));
   try{await Promise.all([...want].map(loadSport))}
   catch(e){document.querySelector('.app').insertAdjacentHTML('afterbegin','<p class="empty">경기 정보를 불러오지 못했어요. 새로고침해 주세요.</p>');return}
   const my=MY||{[openSport(READY)]:NO_TEAM};   // 처음 온 사람은 설정을 마칠 때까지 응원팀 없이(첫직관 기본 색)
